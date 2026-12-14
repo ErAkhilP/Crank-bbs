@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crank Length and BBS Calculator</title>
+<meta name="claude:search" content="A site calculator for steel bar crank length (bent-up bar extra length) and a bar bending schedule (BBS) with cutting length, total length and weight per bar mark. Works on a phone. Similar to a rebar cutting length calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#1b2733;--mute:#5b6b79;--line:#c9d2d9;--acc:#1f5f8b;--accink:#fff;--hi:#f3c623;--hiink:#1b2733;--inp:#fffbe6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b21;--card:#1d2730;--ink:#e6ecf0;--mute:#93a3b0;--line:#33424e;--acc:#5aa9dc;--accink:#0f1a22;--hi:#f3c623;--hiink:#1b2733;--inp:#26323c}}
+:root[data-theme="dark"]{--bg:#141b21;--card:#1d2730;--ink:#e6ecf0;--mute:#93a3b0;--line:#33424e;--acc:#5aa9dc;--accink:#0f1a22;--hi:#f3c623;--hiink:#1b2733;--inp:#26323c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",Arial,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.5rem;margin:6px 0 2px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.92rem}
+.tabs{display:flex;gap:0;margin-bottom:14px;border:2px solid var(--acc);border-radius:6px;overflow:hidden}
+.tabs button{flex:1;padding:11px 8px;font:inherit;font-weight:600;border:0;background:transparent;color:var(--acc);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--acc);color:var(--accink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;padding:9px 8px;font:inherit;color:var(--ink);background:var(--inp);border:1px solid var(--line);border-radius:4px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px}
+.res div{border-left:4px solid var(--line);padding:4px 10px}
+.res b{display:block;font-size:1.3rem;font-weight:600}
+.res span{font-size:.82rem;color:var(--mute)}
+.res .key{border-left-color:var(--hi);background:color-mix(in srgb,var(--hi) 18%,transparent)}
+h2{font-size:1.05rem;margin:0 0 10px;font-weight:600}
+.note{font-size:.85rem;color:var(--mute);margin:8px 0 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:.88rem;vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:.8rem}
+td input,td select{padding:6px 5px;font-size:.9rem}
+td.o{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{padding:10px 14px;font:inherit;font-weight:600;border:0;border-radius:5px;background:var(--acc);color:var(--accink);cursor:pointer}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.x{background:transparent;border:0;color:var(--mute);font-size:1.2rem;cursor:pointer;padding:2px 8px}
+.tot{font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Crank length and BBS</h1>
+<p class="sub">Steel bar calculators for site use. All lengths in mm.</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="t1" aria-selected="true" aria-controls="p1">Crank length</button>
+<button role="tab" id="t2" aria-selected="false" aria-controls="p2">Bar bending schedule</button>
+</div>
+
+<section id="p1" role="tabpanel">
+<div class="card">
+<h2>Inputs</h2>
+<div class="grid">
+<div><label for="c_depth">Member depth</label><input id="c_depth" type="number" inputmode="decimal" value="200"></div>
+<div><label for="c_top">Top cover</label><input id="c_top" type="number" inputmode="decimal" value="25"></div>
+<div><label for="c_bot">Bottom cover</label><input id="c_bot" type="number" inputmode="decimal" value="25"></div>
+<div><label for="c_dia">Bar diameter</label><input id="c_dia" type="number" inputmode="decimal" value="12"></div>
+<div><label for="c_ang">Crank angle (deg)</label><input id="c_ang" type="number" inputmode="decimal" value="45"></div>
+<div><label for="c_len">Straight bar length (optional)</label><input id="c_len" type="number" inputmode="decimal" value="3500"></div>
+<div><label for="c_n">No. of cranks</label><input id="c_n" type="number" inputmode="numeric" value="2"></div>
+</div>
+</div>
+<div class="card">
+<h2>Results</h2>
+<div class="res">
+<div><b id="r_h">–</b><span>Crank height</span></div>
+<div><b id="r_inc">–</b><span>Inclined length</span></div>
+<div><b id="r_hor">–</b><span>Horizontal length</span></div>
+<div class="key"><b id="r_ex">–</b><span>Extra length per crank</span></div>
+<div class="key"><b id="r_cut">–</b><span>Cutting length (with cranks)</span></div>
+</div>
+<p class="note">Crank height = depth − top cover − bottom cover − bar dia. Extra length = inclined length − horizontal length. At 45° the extra is about 0.42 × crank height. Cutting length = straight length + no. of cranks × extra length.</p>
+</div>
+</section>
+
+<section id="p2" role="tabpanel" hidden>
+<div class="card">
+<div class="grid">
+<div><label for="b_ang">Crank angle (deg)</label><input id="b_ang" type="number" inputmode="decimal" value="45"></div>
+</div>
+<p class="note">Straight: A = length. Crank bar: A = length without crank, B = crank height, Cranks = number of cranks. Stirrup: A = width, B = depth (outer size). The “Add (× d)” column adds hooks and bends as a multiple of bar dia. It starts at 0 for straight and crank bars and 8 for stirrups. It is a common site approximation, so change it to match your drawing or site practice. Weight = d² ÷ 162 per metre.</p>
+</div>
+<div class="card">
+<div class="wrap"><table>
+<thead><tr><th>Mark</th><th>Shape</th><th>Dia</th><th>Nos</th><th>A</th><th>B</th><th>Cranks</th><th>Add (× d)</th><th>Cut length</th><th>Total (m)</th><th>Weight (kg)</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+<button class="btn" id="add">Add bar</button>
+<button class="btn alt" id="reset">Clear all</button>
+</div>
+</div>
+<div class="card">
+<h2>Summary by diameter</h2>
+<div class="wrap"><table style="min-width:0">
+<thead><tr><th>Dia (mm)</th><th>Total length (m)</th><th>Weight (kg)</th></tr></thead>
+<tbody id="sum"></tbody>
+</table></div>
+</div>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var n=function(i){var x=parseFloat($(i).value);return isFinite(x)?x:0};
+var f1=function(x){return isFinite(x)?(Math.round(x*10)/10).toLocaleString("en-IN",{minimumFractionDigits:1,maximumFractionDigits:1}):"–"};
+var f2=function(x){return isFinite(x)?x.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"–"};
+var rad=function(d){return d*Math.PI/180};
+function extra(h,ang){if(!(ang>0&&ang<90)||h<=0)return 0;return h/Math.sin(rad(ang))-h/Math.tan(rad(ang))}
+
+/* tabs */
+[["t1","p1"],["t2","p2"]].forEach(function(p){
+$(p[0]).addEventListener("click",function(){
+["t1","t2"].forEach(function(t){$(t).setAttribute("aria-selected",t===p[0])});
+$("p1").hidden=p[1]!=="p1";$("p2").hidden=p[1]!=="p2";
+});});
+
+/* crank */
+function crank(){
+var h=n("c_depth")-n("c_top")-n("c_bot")-n("c_dia"),a=n("c_ang");
+var ok=h>0&&a>0&&a<90;
+$("r_h").textContent=f1(h);
+$("r_inc").textContent=ok?f1(h/Math.sin(rad(a))):"–";
+$("r_hor").textContent=ok?f1(h/Math.tan(rad(a))):"–";
+var e=ok?extra(h,a):NaN;
+$("r_ex").textContent=ok?f1(e):"–";
+$("r_cut").textContent=ok?f1(n("c_len")+n("c_n")*e):"–";
+}
+["c_depth","c_top","c_bot","c_dia","c_ang","c_len","c_n"].forEach(function(i){$(i).addEventListener("input",crank)});
+crank();
+
+/* BBS */
+var DEF={straight:0,crank:0,stirrup:8};
+var rows=[
+{mark:"B1",shape:"crank",d:12,n:4,a:3500,b:138,c:2,adj:0},
+{mark:"S1",shape:"stirrup",d:8,n:30,a:180,b:350,c:0,adj:8},
+{mark:"T1",shape:"straight",d:16,n:3,a:3000,b:0,c:0,adj:0}
+];
+try{var s=JSON.parse(localStorage.getItem("bbs_rows_v1"));if(Array.isArray(s)&&s.length){rows=s.map(function(r){return{mark:String(r.mark||"").slice(0,12),shape:DEF.hasOwnProperty(r.shape)?r.shape:"straight",d:+r.d||0,n:+r.n||0,a:+r.a||0,b:+r.b||0,c:+r.c||0,adj:+r.adj||0}})}
+var sa=localStorage.getItem("bbs_ang_v1");if(sa)$("b_ang").value=parseFloat(sa)||45;}catch(e){}
+function save(){try{localStorage.setItem("bbs_rows_v1",JSON.stringify(rows));localStorage.setItem("bbs_ang_v1",$("b_ang").value)}catch(e){}}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function render(){
+var h="";
+rows.forEach(function(r,i){
+var cr=r.shape==="crank";
+h+='<tr data-i="'+i+'">'+
+'<td><input data-k="mark" value="'+esc(r.mark)+'" style="width:64px" aria-label="Mark"></td>'+
+'<td><select data-k="shape" aria-label="Shape"><option value="straight"'+(r.shape==="straight"?" selected":"")+'>Straight</option><option value="crank"'+(cr?" selected":"")+'>Crank bar</option><option value="stirrup"'+(r.shape==="stirrup"?" selected":"")+'>Stirrup</option></select></td>'+
+'<td><input data-k="d" type="number" inputmode="decimal" value="'+r.d+'" style="width:60px" aria-label="Dia"></td>'+
+'<td><input data-k="n" type="number" inputmode="numeric" value="'+r.n+'" style="width:60px" aria-label="Nos"></td>'+
+'<td><input data-k="a" type="number" inputmode="decimal" value="'+r.a+'" style="width:80px" aria-label="A"></td>'+
+'<td><input data-k="b" type="number" inputmode="decimal" value="'+r.b+'" style="width:80px"'+(r.shape==="straight"?" disabled":"")+' aria-label="B"></td>'+
+'<td><input data-k="c" type="number" inputmode="numeric" value="'+r.c+'" style="width:60px"'+(cr?"":" disabled")+' aria-label="Cranks"></td>'+
+'<td><input data-k="adj" type="number" inputmode="decimal" value="'+r.adj+'" style="width:64px" aria-label="Add times d"></td>'+
+'<td class="o" data-o="cut"></td><td class="o" data-o="len"></td><td class="o" data-o="wt"></td>'+
+'<td><button class="x" data-del="1" aria-label="Delete bar">×</button></td></tr>';
+});
+$("rows").innerHTML=h;calc();
+}
+function calc(){
+var ang=n("b_ang"),sum={},tl=0,tw=0;
+var trs=$("rows").children;
+rows.forEach(function(r,i){
+var cut=0;
+if(r.shape==="straight")cut=r.a+r.adj*r.d;
+else if(r.shape==="crank")cut=r.a+r.c*extra(r.b,ang)+r.adj*r.d;
+else cut=2*(r.a+r.b)+r.adj*r.d;
+var len=cut*r.n/1000,wt=len*r.d*r.d/162;
+var tr=trs[i];
+tr.querySelector('[data-o="cut"]').textContent=f1(cut);
+tr.querySelector('[data-o="len"]').textContent=f2(len);
+tr.querySelector('[data-o="wt"]').textContent=f2(wt);
+if(r.d>0){var k=String(r.d);sum[k]=sum[k]||{l:0,w:0};sum[k].l+=len;sum[k].w+=wt}
+tl+=len;tw+=wt;
+});
+var keys=Object.keys(sum).sort(function(a,b){return a-b});
+var h="";
+keys.forEach(function(k){h+="<tr><td>"+esc(k)+"</td><td>"+f2(sum[k].l)+"</td><td>"+f2(sum[k].w)+"</td></tr>"});
+h+='<tr class="tot"><td>Total</td><td>'+f2(tl)+"</td><td>"+f2(tw)+" kg ("+f2(tw/1000)+" t)</td></tr>";
+$("sum").innerHTML=h;
+}
+$("rows").addEventListener("input",function(e){
+var t=e.target,tr=t.closest("tr");if(!tr||!t.dataset.k)return;
+var i=+tr.dataset.i,k=t.dataset.k;
+if(k==="mark")rows[i].mark=t.value;
+else if(k==="shape"){rows[i].shape=t.value;rows[i].adj=DEF[t.value];if(t.value==="crank"&&!rows[i].c)rows[i].c=2;save();render();return}
+else rows[i][k]=parseFloat(t.value)||0;
+calc();save();
+});
+$("rows").addEventListener("click",function(e){
+var b=e.target.closest("[data-del]");if(!b)return;
+rows.splice(+b.closest("tr").dataset.i,1);save();render();
+});
+$("b_ang").addEventListener("input",function(){calc();save()});
+$("add").addEventListener("click",function(){rows.push({mark:"B"+(rows.length+1),shape:"straight",d:12,n:1,a:0,b:0,c:0,adj:0});save();render()});
+$("reset").addEventListener("click",function(){rows=[];save();render()});
+render();
+})();
+</script>
+</body>
+</html>
